@@ -10,13 +10,13 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%}
 body{font-family:Inter,system-ui,sans-serif;background:#f4f2ec;color:#1d1b16;display:flex;align-items:center;justify-content:center;padding:32px 18px;-webkit-font-smoothing:antialiased}
-.wrap{width:100%;max-width:860px}
+.wrap{width:100%;max-width:1140px}
 .top{text-align:center;margin-bottom:34px}
 .logo{width:104px;height:104px;border-radius:50%;overflow:hidden;margin:0 auto 16px;box-shadow:0 2px 14px rgba(120,90,20,.2)}
 .logo img{width:100%;height:100%;object-fit:cover;display:block}
 h1{font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:700;letter-spacing:-.01em}
 .sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7a7466;margin-top:8px}
-.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 a.door{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #e4dfd2;border-top:3px solid var(--c);border-radius:8px;padding:26px 26px 22px;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
 a.door:hover,a.door:focus-visible{transform:translateY(-2px);box-shadow:0 8px 24px rgba(60,45,10,.10);outline:none}
 a.door:focus-visible{box-shadow:0 0 0 3px rgba(31,111,212,.35)}
@@ -30,7 +30,8 @@ a.door:focus-visible{box-shadow:0 0 0 3px rgba(31,111,212,.35)}
 .alt{text-align:center;margin-top:18px;font-size:13px;color:#7a7466}
 .alt a{color:#1f6fd4}
 .foot{text-align:center;margin-top:26px;font-size:11.5px;color:#9a9486}
-@media (max-width:700px){.doors{grid-template-columns:minmax(0,1fr)} h1{font-size:28px}}
+@media (max-width:940px){.doors{grid-template-columns:minmax(0,1fr);max-width:520px;margin:0 auto}}
+@media (max-width:700px){h1{font-size:28px}}
 </style>
 </head>
 <body>
@@ -43,23 +44,31 @@ a.door:focus-visible{box-shadow:0 0 0 3px rgba(31,111,212,.35)}
   <div class="doors">
     <a class="door" href="cruscotto_3_scalini.html" style="--c:#1f6fd4">
       <span class="tag">Soci</span>
-      <h2>Cruscotto di gestione</h2>
+      <h2>Dashboard completa</h2>
       <p>Come sta andando il locale: quanto entra, quanto esce, quanto resta.</p>
       <ul><li>Incassi e piatti venduti</li><li>Acquisti e fornitori</li><li>Personale e conto economico</li></ul>
-      <span class="lock">Area riservata: chiede la password</span>
-      <span class="go">Entra nel cruscotto →</span>
+      <span class="lock">Solo per i soci: chiede la password</span>
+      <span class="go">Entra nella dashboard →</span>
     </a>
     <a class="door" href="cucina_3_scalini.html" style="--c:#e0662f">
       <span class="tag">Cucina</span>
       <h2>Ricette e ingredienti</h2>
-      <p>Gli strumenti di lavoro della cucina, senza i conti del locale.</p>
+      <p>Per gli addetti e il responsabile di cucina, senza i conti del locale.</p>
       <ul><li>Piatti, food cost e ricarico</li><li>Ingredienti: prezzo di scheda e prezzo pagato</li><li>Proporre ricette e ingredienti, con l'approvazione di Barbara</li></ul>
       <span class="lock">&nbsp;</span>
       <span class="go">Apri gli strumenti cucina →</span>
     </a>
+    <a class="door" href="vini_3_scalini.html" style="--c:#8c2f4b">
+      <span class="tag">Cantina</span>
+      <h2>Carta dei vini</h2>
+      <p>Per il cantiniere: quanto paghiamo ogni bottiglia e a quanto la vendiamo.</p>
+      <ul><li>Ricarico vino per vino, con la cantina</li><li>Mescite: costo e prezzo netto del calice</li><li>I ricarichi più bassi in evidenza</li></ul>
+      <span class="lock">Area riservata: chiede la password</span>
+      <span class="go">Apri la carta dei vini →</span>
+    </a>
   </div>
   <p class="alt">Per i soci c'è anche il <a href="cruscotto_3_scalini_domande.html">cruscotto a domande</a>: stessi numeri, pagine intitolate con la domanda a cui rispondono.</p>
-  <p class="foot">Aggiornato il 03/12/2026</p>
+  <p class="foot">Aggiornato il 16/12/2026</p>
 </main>
 </body>
 </html>
