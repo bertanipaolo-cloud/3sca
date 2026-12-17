@@ -439,6 +439,20 @@ button,input,select{font:inherit;color:inherit;}
 @media (max-width:700px){.crow{grid-template-columns:minmax(0,1fr);}.ctot{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media print{.cact,.cbar .cwho,#cSend,#iSend,#cClear{display:none!important;}}
 
+.sem{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px;background:#2a2620;border-radius:8px;padding:3px 5px;}
+.sem i{width:9px;height:9px;border-radius:50%;display:block;}
+.dupw{background:#fdecea;border:1px solid #f2b8b1;color:#7a1c14;border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.45;}
+.dupw.soft{background:#fff6e0;border-color:#ecd28f;color:#6b4a00;}
+.dupw .lnk{font-weight:600;}
+.dupl{display:flex;flex-wrap:wrap;gap:8px;}
+.dupl span{background:#fff6e0;border:1px solid #ecd28f;border-radius:6px;padding:6px 10px;font-size:12.5px;}
+#cTot .rtot{margin-top:12px;}
+.stbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+#stTbl td,#stTbl th{white-space:nowrap;padding-left:5px;padding-right:5px;font-size:12px;}
+#stTbl td:first-child{white-space:normal;min-width:150px;}
+#stTbl td.z{color:var(--bd2);}
+@media print{#stTbl{font-size:8.5px;}#stTbl td,#stTbl th{padding:3px 4px;}#pg-stat .pbar{display:none;}@page{size:A4 landscape;}}
+
 </style>
 </head>
 <body>
@@ -878,16 +892,41 @@ button,input,select{font:inherit;color:inherit;}
       <div class="card"><div class="ch"><span class="cl">Le ricette</span><span class="cs" id="rcListSub"></span></div><div class="tw"><table class="tbl" id="rcTbl"></table></div></div>
       <div class="card" id="rCard"><div class="ch"><span class="cl">Scheda del piatto</span><span class="cs" id="rSchedaSub"></span></div><div id="rScheda"></div></div>
     </div>
+  </section>
+
+  <!-- INGREDIENTI E PREZZI -->
+  <section class="pg" id="pg-ringr">
+    <div class="ph"><h1 class="pt">Ingredienti <b>e prezzi</b></h1><div class="ps" id="riPs"></div></div>
+    <div class="explain"><b>Tre prezzi per ogni ingrediente.</b> <b>Scheda</b> è il prezzo scritto nel file del food cost, quello con cui sono calcolate le ricette. <b>Listino</b> è quello del fornitore. <b>Pagato</b> è il prezzo vero, preso dalle righe delle fatture. «Differenza» dice di quanto il pagato si scosta dalla scheda: in rosso costa di più. Gli ingredienti aggiunti dalla gastronomia compaiono in cima, segnati come nuovi.</div>
+    <div class="pbar">
+      <input class="inp" id="riSearch" placeholder="Cerca un ingrediente…" aria-label="Cerca ingrediente" style="min-width:260px">
+      <button class="more" data-go="crea" style="margin:0">+ Nuovo ingrediente o nuovo prezzo</button>
+    </div>
+    <div class="card" id="riDupCard" hidden><div class="ch"><span class="cl">Possibili doppioni</span><span class="cs" id="riDupSub"></span></div><div id="riDup"></div>
+      <p class="hint">Nomi quasi uguali fra gli ingredienti: se sono la stessa cosa conviene tenerne uno solo, altrimenti le ricette usano prezzi diversi per lo stesso prodotto.</p></div>
     <div class="card"><div class="ch"><span class="cl">Gli ingredienti e i loro prezzi</span><div class="seg" id="rIFil"></div></div><div class="tw"><table class="tbl" id="rITbl"></table></div>
       <button class="more" id="rIMore" hidden>Mostra altri</button>
       <p class="hint">Il <b>prezzo pagato</b> è la media delle righe fattura 2026 (o 2025) dell'articolo abbinato, riportata nell'unità della scheda. Dove manca, il fornitore non emette fatture con le righe: <b>Sandro</b> (ortofrutta a corpo) e <b>Proposte d'Autore</b>; per quest'ultimo si usa il listino scontato.</p>
     </div>
   </section>
 
+  <!-- SCHEDA E PAGATO -->
+  <section class="pg" id="pg-rdiff">
+    <div class="ph"><h1 class="pt">Scheda <b>e prezzo pagato</b></h1><div class="ps" id="rdPs"></div></div>
+    <div class="explain"><b>Dove la scheda non dice più il vero.</b> Per ogni ingrediente con un prezzo in fattura: il prezzo scritto nella <b>scheda</b> del food cost accanto a quello <b>pagato davvero</b>, cioè l'imponibile delle righe di fattura diviso la quantità, già al netto degli sconti (quelli di riga e quelli scritti in fondo alla fattura). In rosso paghiamo più di quanto dice la scheda: le ricette che lo usano costano più di quanto crediamo. «Aggiorna la scheda» prepara la proposta di mettere nella scheda il prezzo pagato: la approva Barbara.</div>
+    <div class="pbar">
+      <span class="fl">Mostra</span><div class="seg" id="rdFil"></div>
+    </div>
+    <div class="ks" id="rdK"></div>
+    <div class="card"><div class="ch"><span class="cl">Le differenze più grandi</span><span class="cs" id="rdSub"></span></div><div class="tw"><table class="tbl" id="rdTbl"></table></div>
+      <p class="hint" id="rdHint"></p>
+    </div>
+  </section>
+
   <!-- CREA RICETTA -->
   <section class="pg" id="pg-crea">
     <div class="ph"><h1 class="pt">Crea ricetta <b>e nuovi ingredienti</b></h1><div class="ps">proposte di cucina · entrano nel food cost dopo l'approvazione</div></div>
-    <div class="explain"><b>Come funziona.</b> Componi la ricetta qui sotto: il costo e il food cost si calcolano mentre scrivi. Se manca un ingrediente, aggiungilo nel riquadro a destra e lo trovi subito nell'elenco. Con <b>Invia per approvazione</b> la proposta arriva a Barbara; quando la approva entra nel file Excel del food cost e, all'aggiornamento successivo, nel ricettario e in tutte le pagine del cruscotto. Le proposte inviate restano in fondo alla pagina con il loro stato.</div>
+    <div class="explain"><b>Come funziona.</b> Componi la ricetta qui sotto: il costo e il food cost si calcolano mentre scrivi. Se manca un ingrediente, aggiungilo nel riquadro a destra: vale subito, senza approvazione, e se il nome somiglia a uno che c'è già compare un avviso di doppione. Con <b>Invia per approvazione</b> la ricetta arriva a Barbara, che riceve una mail; quando la approva entra nel file Excel del food cost e, all'aggiornamento successivo, nel ricettario e in tutte le pagine del cruscotto. Le proposte inviate restano in fondo alla pagina con il loro stato.</div>
     <div class="cbar">
       <span class="cst" id="cSync"></span>
       <label class="cwho">Chi propone <input class="inp" id="cWho" placeholder="il tuo nome" autocomplete="name"></label>
@@ -907,11 +946,16 @@ button,input,select{font:inherit;color:inherit;}
         <div class="tw"><table class="tbl rcomp" id="cComp"></table></div>
         <datalist id="cIngList"></datalist>
         <div id="cTot"></div>
+        <div class="rsim" id="cSim">
+          <label for="cTgt">Se voglio tenere il <b id="cTgtV">60%</b> di margine, il prezzo è</label>
+          <input type="range" id="cTgt" min="40" max="85" step="1" value="60">
+          <div class="rsimout" id="cSimOut"></div>
+        </div>
         <label class="cf2" style="margin-top:12px"><span>Note per Barbara <small>facoltative</small></span><textarea class="inp cnote" id="cNota" rows="2" maxlength="500" placeholder="es. piatto del giorno per novembre, porzione da 250 g"></textarea></label>
         <div class="ract"><button class="rbtn" id="cSend">Invia per approvazione</button><button class="lnk" id="cClear">Ricomincia</button><span class="hint" id="cMsg"></span></div>
       </div>
       <div class="card" id="cIngCard">
-        <div class="ch"><span class="cl">Nuovo ingrediente</span><span class="cs">o nuovo prezzo di uno esistente</span></div>
+        <div class="ch"><span class="cl">Nuovo ingrediente</span><span class="cs">vale subito · un nuovo prezzo per uno che c'è già lo approva Barbara</span></div>
         <div class="cform">
           <label class="cf2">Nome<input class="inp" id="iNome" list="cIngNames" placeholder="es. Fiori di zucca" maxlength="80"></label>
           <datalist id="cIngNames"></datalist>
@@ -924,7 +968,7 @@ button,input,select{font:inherit;color:inherit;}
           <label class="cf2"><span>Note <small>facoltative</small></span><input class="inp" id="iNota" maxlength="200" placeholder="es. confezione da 500 g, prezzo dal listino di ottobre"></label>
         </div>
         <div class="cing-out" id="iOut"></div>
-        <div class="ract"><button class="rbtn" id="iSend">Invia per approvazione</button><span class="hint" id="iMsg"></span></div>
+        <div class="ract"><button class="rbtn" id="iSend">Aggiungi l'ingrediente</button><span class="hint" id="iMsg"></span></div>
       </div>
     </div>
     <div class="card">
@@ -1469,7 +1513,7 @@ const NAV = [
   ['Sintesi', [['home','In breve','<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'],['guida','Come si legge','<circle cx="12" cy="12" r="9"/><path d="M12 17v.5M12 14c0-2 2.4-2.2 2.4-4A2.4 2.4 0 0 0 9.6 10"/>']]],
   ['Vendite', [['vend','Incassi','<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>'],['piatti','Piatti venduti','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>']]],
   ['Margini', [['fc','Food cost dei piatti','<path d="M12 3v18M5 8h14M7 8l-3 7h6zM17 8l-3 7h6z"/>'],['ric','Ricettario','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 20a3 3 0 0 1 0-6h11"/><path d="M9 8h6"/>'],['crea','Crea ricetta','<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'],['prezzi','Listino vs cassa','<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>'],['mix','Vendite e acquisti','<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>'],['pl','Conto economico','<path d="M4 20V6a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 12h8M8 16h5M8 8h4"/>'],['sim','Simulatore prezzi','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>']]],
-  ['Acquisti', [['acq','Panoramica acquisti','<path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"/>'],['cc','Centri di costo','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/>'],['sup','Fornitori','<path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>'],['prod','Prodotti acquistati','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'],['ingr','Ingredienti','<path d="M5 20c0-8 6-14 14-15-1 8-7 14-14 15z"/><path d="M5 20l7-7"/>']]],
+  ['Acquisti', [['acq','Panoramica acquisti','<path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"/>'],['cc','Centri di costo','<circle cx="12" cy="12" r="9"/><path d="M12 3v9l7 5"/>'],['sup','Fornitori','<path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>'],['prod','Prodotti acquistati','<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'],['ingr','Ingredienti','<path d="M5 20c0-8 6-14 14-15-1 8-7 14-14 15z"/><path d="M5 20l7-7"/>'],['ringr','Ingredienti e prezzi','<path d="M5 20c0-8 6-14 14-15-1 8-7 14-14 15z"/><path d="M5 20l7-7"/>'],['rdiff','Scheda e pagato','<path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3"/>']]],
   ['Controlli', [['inc','Da sistemare','<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>'],['rev','Recensioni','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],['note','Guida e note','<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>']]],
 ];
 const NAVMAP = [
@@ -1486,6 +1530,8 @@ const NAVMAP = [
   ['acq','Panoramica acquisti','Le fatture dei fornitori dal 2022 a oggi.','Acquisti'],
   ['sup','Fornitori','Chi ci fornisce, quanto e come cambia nel tempo.','Acquisti'],
   ['prod','Prodotti acquistati','Prezzi e quantità dei prodotti comprati, 2026 contro 2025.','Acquisti'],
+  ['ringr','Ingredienti e prezzi','Ogni ingrediente con prezzo di scheda, di listino e pagato in fattura; i possibili doppioni.','Acquisti'],
+  ['rdiff','Scheda e pagato','Dove il prezzo pagato in fattura è diverso da quello scritto nella scheda.','Acquisti'],
   ['inc','Da sistemare','Errori e dati mancanti tra cassa e ricette.','Controlli'],
   ['rev','Recensioni','Cosa dicono i clienti su Google e TripAdvisor.','Controlli'],
   ['note','Guida e note','Glossario delle parole usate e da dove vengono i dati.','Controlli'],
@@ -1809,7 +1855,9 @@ const pp1 = v => v==null ? '—' : nf1.format(v*100)+'%';
 const e2 = v => v==null ? '—' : '€ '+nf2.format(v);
 const upDn = (p, good=true) => p==null ? '' : `<span class="${(p>=0)===good?'up':'dn'}">${pctS(p)}</span>`;
 const band = fc => fc==null ? '<span class="band b-nd">n/d</span>' : fc<=.33 ? '<span class="band b-ok">ottimo</span>' : fc<.5 ? '<span class="band b-mid">nella norma</span>' : '<span class="band b-bad">alto</span>';
-const fcCol = fc => fc==null ? 'var(--bd2)' : fc<=.33 ? 'var(--gr)' : fc<.5 ? 'var(--am)' : 'var(--rd)';
+// soglia del verde: 33% nel cruscotto dei soci, 40% nella gastronomia (deciso da Paolo il 17/12/2026)
+const fcOk = fc => typeof IS_CUCINA !== 'undefined' ? fc < .40 : fc <= .33;
+const fcCol = fc => fc==null ? 'var(--bd2)' : fcOk(fc) ? 'var(--gr)' : fc<.5 ? 'var(--am)' : 'var(--rd)';
 const meter = (fc) => `<span class="meter">${pp(fc)}<i><s style="width:${fc==null?0:Math.min(100,fc*100)}%;background:${fcCol(fc)}"></s></i></span>`;
 const go = p => { st.page = p; save(); render(); scrollTo({top:0}); };
 Object.assign(st, {sp:'ytd', pv:'qty', pcat:'ALL', psr:'', vcat:'ALL', vsr:'', vn:25, fband:'ALL', fcat:'ALL', au:'ALL', simP:null, simT:60, simR:'0.5', simF:'ALL', csev:'ALL', iforn:'ALL', ionly:'all', isr:'', plPer:'ytd', plStaff:null, plMens:'in', plIres:24, plIrap:4.82, plIrapNd:0, plAmm:0, plRip:0, plOth:0, plAdm:'on', plSea:null, rsrc:'reali', rcat:'ALL', rifil:'all', rsearch:'', rsel:null, rtgt:60, rin:30});
@@ -2516,7 +2564,7 @@ const ingOf = nm => RI[nm] || (typeof CNEWING !== 'undefined' ? CNEWING[nm] : nu
 const newRank = x => x && x.pending ? 2 : (x && (x.cru || /^dal cruscotto/.test(x.note || x.nota || '')) ? 1 : 0);
 const newPill = x => newRank(x) === 1 ? ' <span class="pill p-ap">AGGIUNTO DAL CRUSCOTTO</span>' : '';
 const modPill = x => x && x.modCru ? ' <span class="pill p-ok">PREZZO AGGIORNATO</span>' : '';
-const pendPill = x => x && x.pending ? (x.pending === 'approvata' ? ' <span class="pill p-ok">APPROVATO</span>' : ' <span class="pill p-est">DA APPROVARE</span>') : '';
+const pendPill = x => x && x.pending ? ' <span class="pill p-ok">NUOVO</span>' : '';
 // tutte le ricette: base + modifiche salvate
 function allRecipes() {
   const out = RIC.piatti.map(p => ({ ...p, comp: p.comp.map(c => ({ ...c })) }));
@@ -2529,13 +2577,17 @@ function allRecipes() {
     if (ix[nm] != null) out[ix[nm]] = p; else out.push(p);
   });
   // ricette approvate dal cruscotto e non ancora entrate nel food cost: si vedono subito
-  (typeof CPROP !== 'undefined' ? CPROP : []).filter(o => o.tipo === 'ricetta' && (o.stato === 'approvata' || (o.stato === 'applicata' && !APPLIED.includes(o.id))) && o.payload && o.payload.nm)
+  const PROPS = typeof CPROP !== 'undefined' ? CPROP : [];
+  PROPS.filter(o => o.tipo === 'ricetta' && o.azione !== 'elimina' && (o.stato === 'approvata' || (o.stato === 'applicata' && !APPLIED.includes(o.id))) && o.payload && o.payload.nm)
     .forEach(o => { const d = o.payload, i = out.findIndex(p => p && p.nm.toLowerCase() === d.nm.toLowerCase());
       const base = i >= 0 ? out[i] : { nm: d.nm, cat: d.cat || 'SFIZI', on: true, q26: 0, mens: null, fileNet: null };
       const p = { ...base, cat: d.cat || base.cat, prezzo: d.prezzo != null ? d.prezzo : base.prezzo,
                   comp: (d.comp || []).map(c => ({ ing: c.ing, q: +c.q, um: c.um, note: '' })), approvata: true, nuova: i < 0, modificata: i >= 0 };
       if (i >= 0) out[i] = p; else out.push(p); });
-  return out.filter(Boolean);
+  // piatti cancellati da Barbara: vale l'ultima decisione sul piatto (una ricetta approvata dopo lo rimette)
+  const fine = {};
+  PROPS.forEach(o => { if (o.tipo === 'ricetta' && /^(approvata|applicata)$/.test(o.stato) && o.nome) fine[String(o.nome).toLowerCase()] = o.azione === 'elimina' ? 'del' : 'ok'; });
+  return out.filter(p => p && fine[p.nm.toLowerCase()] !== 'del');
 }
 // costo di una ricetta in una fonte + copertura di prezzi reali
 function recCost(comp, src) {
@@ -2604,7 +2656,7 @@ function renderRic() {
   $('#rIMore').textContent = `Mostra altri (${IL.length - rn} rimanenti)`;
   $('#rITbl').innerHTML = `<thead><tr><th class="la">Ingrediente</th><th class="la">Fornitore</th><th>UM</th><th>Scheda</th><th>Listino</th><th>Pagato</th><th title="Prezzo pagato rispetto al prezzo di scheda">Differenza</th><th class="la">Articolo in fattura</th></tr></thead><tbody>${
     ILv.map(x => { const r = ingPrice(x, 'reali'); const d = x.cS && r.v != null && r.s !== 'S' ? r.v / x.cS - 1 : null;
-      return `<tr><td class="la">${esc(x.nm)}${pendPill(x)}${modPill(x)}${newPill(x)}${x.pending ? `<small class="muted" style="display:block;font-size:11px">${x.pending === 'approvata' ? 'approvato · si può già usare nelle ricette' : 'proposto · in attesa che Barbara lo approvi'}</small>` : x.nota ? `<small class="muted" style="display:block;font-size:11px">${esc(x.nota)}</small>` : ''}</td><td class="sm">${esc(x.forn || '—')}</td><td class="sm">${x.um}</td><td>${x.pS != null ? e2(x.pS) : '—'}</td><td>${x.pL != null ? e2(x.pL) : '<span class="muted">—</span>'}</td><td>${x.pF != null ? e2(x.pF) + (x.ficYear === 2025 ? '<small style="display:block;font-size:10px;color:var(--warn)">solo 2025</small>' : '') : `<span class="muted">—</span>`}</td><td>${d != null ? dPill(d) : '<span class="muted">—</span>'}</td><td class="sm">${x.pF != null ? esc((x.ficProd || '').slice(0, 44)) : `<span class="muted">${esc(x.why || (x.pL != null ? 'solo listino' : 'nessun abbinamento'))}</span>`}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Nessun ingrediente.</td></tr>'}</tbody>`;
+      return `<tr><td class="la">${esc(x.nm)}${pendPill(x)}${modPill(x)}${newPill(x)}${x.pending ? `<small class="muted" style="display:block;font-size:11px">aggiunto dalla gastronomia · si può già usare nelle ricette</small>` : x.nota ? `<small class="muted" style="display:block;font-size:11px">${esc(x.nota)}</small>` : ''}</td><td class="sm">${esc(x.forn || '—')}</td><td class="sm">${x.um}</td><td>${x.pS != null ? e2(x.pS) : '—'}</td><td>${x.pL != null ? e2(x.pL) : '<span class="muted">—</span>'}</td><td>${x.pF != null ? e2(x.pF) + (x.ficYear === 2025 ? '<small style="display:block;font-size:10px;color:var(--warn)">solo 2025</small>' : '') : `<span class="muted">—</span>`}</td><td>${d != null ? dPill(d) : '<span class="muted">—</span>'}</td><td class="sm">${x.pF != null ? esc((x.ficProd || '').slice(0, 44)) : `<span class="muted">${esc(x.why || (x.pL != null ? 'solo listino' : 'nessun abbinamento'))}</span>`}</td></tr>`; }).join('') || '<tr><td colspan="8" class="empty">Nessun ingrediente.</td></tr>'}</tbody>`;
 }
 const covDot = c => `<span class="covd" title="${nf0.format(c * 100)}% del costo con prezzi reali"><i style="width:${Math.round(c * 100)}%"></i></span>`;
 
@@ -2634,7 +2686,7 @@ function scheda(p) {
   ${c.nd.length ? `<p class="hint">Senza prezzo: ${c.nd.map(esc).join(', ')}.</p>` : ''}
   <div class="rprice">
     <div><span>Prezzo di menu</span><input class="inp" id="rPrz" type="number" min="0" step="0.5" value="${p.prezzo ?? ''}" placeholder="—"><em>IVA inclusa</em></div>
-    <div><span>Food cost</span><b style="color:${fcCol(p._fc)}">${pp(p._fc)}</b><em>${p._fc == null ? 'serve il prezzo' : p._fc <= .33 ? 'ottimo' : p._fc < .5 ? 'nella norma' : 'alto'}</em></div>
+    <div><span>Food cost</span><b style="color:${fcCol(p._fc)}">${pp(p._fc)}</b><em>${p._fc == null ? 'serve il prezzo' : fcOk(p._fc) ? 'ottimo' : p._fc < .5 ? 'nella norma' : 'alto'}</em></div>
     <div><span>Ricarico</span><b>${p._fc ? '×' + nf1.format(1 / p._fc) : '—'}</b><em>${p._fc ? `+${nf0.format((1 / p._fc - 1) * 100)}% sul costo` : 'serve il prezzo'}</em></div>
     <div><span>Margine per porzione</span><b>${p.prezzo ? e2(p.prezzo / RIVA - c.scarto) : '—'}</b><em>dopo gli ingredienti</em></div>
   </div>
@@ -2646,6 +2698,7 @@ function scheda(p) {
   <div class="ract">
     <button class="rbtn" id="rSave">Proponi questa ricetta →</button>
     ${p.nuova || p.modificata ? '<button class="lnk" id="rReset">Annulla le prove</button>' : ''}
+    ${SYNC.url && !ROVR[p.nm] ? '<button class="lnk" id="rDel" style="color:var(--rdl)" title="Toglie il piatto dal ricettario: chiede il PIN di Barbara">Elimina il piatto (solo Barbara)</button>' : ''}
     <span class="hint" id="rMsg">le grammature cambiate qui sono solo una prova: per farle entrare nel food cost proponile da "Crea ricetta"</span>
   </div>`;
   // interazioni
@@ -2658,6 +2711,7 @@ function scheda(p) {
   $('#rPrz').onchange = e => { const o = cur(); o.prezzo = e.target.value === '' ? null : +e.target.value; stage(o); };
   $('#rTgt').oninput = e => { st.rtgt = +e.target.value; scheda(p); };
   $('#rSave').onclick = () => creaFrom(p);
+  const rd = $('#rDel'); if (rd) rd.onclick = () => cDelete(p.nm);
   const rr = $('#rReset'); if (rr) rr.onclick = () => { if (ROVR[p.nm] && ROVR[p.nm].nuovaRic) { delete ROVR[p.nm]; st.rsel = null; }
     else delete ROVR[p.nm]; if (RDB && RCANWRITE) RDB.doc('ricette/' + slug(p.nm)).delete().catch(() => {}); renderRic(); };
 }
@@ -2917,7 +2971,30 @@ let CSTATE = SYNC.url ? "wait" : "none", CLOADING = false, CNEWING = {};
 Object.assign(st, { csrc: st.csrc || 'scheda', cfil: st.cfil || 'todo' });
 const cSaveDraft = () => CS_('cru3s_crea', CR);
 
-// ingredienti proposti (non ancora nel file) usabili subito nelle ricette
+// ---------- doppioni: nomi quasi uguali (maiuscole, accenti, singolare/plurale, una lettera di differenza)
+const DSTOP = new Set(['di', 'del', 'della', 'dei', 'delle', 'da', 'al', 'alla', 'allo', 'e', 'con', 'in', 'il', 'la', 'le', 'lo', 'gli', 'i']);
+const dnorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const dkey = s => dnorm(s).split(' ').filter(w => w && !DSTOP.has(w)).map(w => w.length > 3 ? w.replace(/[aeio]$/, '') : w).sort().join(' ');
+function dlev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = [];
+  for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] !== b[j - 1])) : j; }
+  return d[a.length][b.length]; }
+// 2 = probabile doppione · 1 = nome simile (uno contiene l'altro) · 0 = diversi
+function dSim(a, b) { const x = dkey(a), y = dkey(b); if (!x || !y) return 0;
+  if (x === y) return 2;
+  if (Math.min(x.length, y.length) >= 5 && dlev(x, y) <= (Math.min(x.length, y.length) >= 9 ? 2 : 1)) return 2;
+  const tx = x.split(' '), ty = y.split(' '), [s, l] = tx.length <= ty.length ? [tx, ty] : [ty, tx];
+  return s.every(w => l.includes(w)) && s.some(w => w.length >= 4) ? 1 : 0; }
+const dFind = (nm, names) => names.filter(n => n !== nm).map(n => [n, dSim(nm, n)]).filter(x => x[1]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'it'));
+// semaforo delle proposte: verde sotto il 40%, giallo fino al 50%, rosso oltre
+const fcColP = fc => fc == null ? 'var(--bd2)' : fc < .40 ? 'var(--gr)' : fc < .5 ? 'var(--am)' : 'var(--rd)';
+const meterP = fc => `<span class="meter">${pp(fc)}<i><s style="width:${fc == null ? 0 : Math.min(100, fc * 100)}%;background:${fcColP(fc)}"></s></i></span>`;
+const semaforo = fc => { const k = fc == null ? -1 : fc < .40 ? 0 : fc < .5 ? 1 : 2, c = ['var(--gr)', 'var(--am)', 'var(--rd)'];
+  return `<span class="sem" role="img" aria-label="${k < 0 ? 'semaforo spento' : ['verde', 'giallo', 'rosso'][k]}">${c.map((x, i) => `<i style="background:${i === k ? x : 'var(--bd)'}"></i>`).join('')}</span>`; };
+// un ingrediente NUOVO non ha bisogno di approvazione; un NUOVO PREZZO per un ingrediente che c'è già sì
+const cIngNuovo = o => o.tipo === 'ingrediente' && o.azione !== 'modifica';
+const cTodo = o => /^(bozza|in coda)$/.test(o.stato) && !cIngNuovo(o);
+
+// ingredienti aggiunti dalla gastronomia (non ancora nel file) usabili subito nelle ricette
 // vale "da subito" una proposta approvata, oppure già entrata nell'Excel ma dopo che questo file è stato generato
 const cLive = o => o.stato === 'approvata' || (o.stato === 'applicata' && !APPLIED.includes(o.id));
 function cRebuildNew() {
@@ -2933,7 +3010,7 @@ function cRebuildNew() {
     .forEach(o => { const p = o.payload, k = CK[p.um] || 1;
       if (RI[p.nm]) return;
       CNEWING[p.nm] = { nm: p.nm, um: p.um, umU: CUMU[p.um] || p.um, k, pS: +p.costo || 0, cS: (+p.costo || 0) / k, cL: null, cF: null,
-                        pL: null, pF: null, forn: p.forn || '', pending: o.stato === 'applicata' ? 'approvata' : o.stato, nuovo: true }; });
+                        pL: null, pF: null, forn: p.forn || '', pending: 'approvata', nuovo: true }; });
 }
 const cIng = nm => RI[nm] || CNEWING[nm];
 function cPrice(x) {
@@ -2971,6 +3048,8 @@ async function cLoad() {
   cRebuildNew();
   if (st.page === 'crea') renderCrea();
   if (st.page === 'ric') renderRic();
+  if (st.page === 'ringr' && typeof renderIngrP === 'function') renderIngrP();
+  if (st.page === 'rdiff' && typeof renderDiffP === 'function') renderDiffP();
   if (st.page === 'ingr') renderIngr();
 }
 
@@ -3003,7 +3082,7 @@ function cTable() {
   $('#cComp').innerHTML = `<thead><tr><th class="la">Ingrediente</th><th>Quantità</th><th>Prezzo</th><th>Costo</th><th></th></tr></thead><tbody>${
     CR.comp.map((c, i) => { const x = cIng(c.ing), p = cPrice(x);
       return `<tr><td class="la"><input class="cing${c.ing && !x ? ' bad' : ''}" list="cIngList" value="${esc(c.ing)}" data-ci="${i}" placeholder="scrivi per cercare…" aria-label="Ingrediente">${
-        x && x.nuovo ? `<small class="muted" style="display:block;font-size:10.5px">ingrediente nuovo · ${x.pending === 'approvata' ? 'approvato' : 'in attesa di approvazione'}</small>`
+        x && x.nuovo ? `<small class="muted" style="display:block;font-size:10.5px">ingrediente nuovo</small>`
         : c.ing && !x ? '<small style="display:block;font-size:10.5px;color:var(--rdl)">non è nell\'elenco: aggiungilo nel riquadro a destra</small>' : ''}</td>
         <td><input class="qin" type="number" min="0" step="any" value="${c.q ?? ''}" data-cq="${i}" aria-label="Quantità"> <span class="sm">${x ? x.umU : ''}</span></td>
         <td>${p.v != null ? `${e2(p.v * x.k)}<small class="muted" style="display:block;font-size:10px">/${x.um}</small>` : '<span class="muted">—</span>'}</td>
@@ -3015,12 +3094,15 @@ function cTable() {
 function cTot() {
   const c = cCost(CR.comp), pr = +CR.prezzo || null, net = pr ? pr / RIVA : null;
   const fc = pr ? c.sc / net : null, tgt = (st.rtgt || 60) / 100, sug = Math.ceil(c.sc / (1 - tgt) * RIVA / .5 - 1e-9) * .5;
-  $('#cTot').innerHTML = `<div class="ctot">
-    <div><span>Costo ingredienti</span><b>${e2(c.net)}</b><em>con lo scarto del ${nf0.format(RIC.scarto * 100)}%: ${e2(c.sc)}</em></div>
-    <div><span>Food cost</span><b style="color:${fcCol(fc)}">${pp(fc)}</b><em>${fc == null ? 'serve il prezzo' : fc <= .33 ? 'ottimo' : fc < .5 ? 'nella norma' : 'alto'}</em></div>
-    <div><span>Margine a porzione</span><b>${pr ? e2(net - c.sc) : '—'}</b><em>dopo gli ingredienti</em></div>
-    <div><span>Prezzo consigliato</span><b>${c.sc ? e2(sug) : '—'}</b><em>per il ${Math.round(tgt * 100)}% di margine</em></div></div>
+  $('#cTot').innerHTML = `<div class="rtot"><span>Costo netto <b>${e2(c.net)}</b></span><span>Con il ${nf0.format(RIC.scarto * 100)}% di scarto <b>${e2(c.sc)}</b></span></div>
+    <div class="rprice">
+    <div><span>Prezzo di menu</span><b>${pr ? e2(pr) : '—'}</b><em>IVA inclusa</em></div>
+    <div><span>Food cost ${semaforo(fc)}</span><b style="color:${fcColP(fc)}">${pp(fc)}</b><em>${fc == null ? 'serve il prezzo' : fc < .40 ? 'sotto il 40%: va bene' : fc < .5 ? 'tra 40 e 50%: da valutare' : '50% o più: alto'}</em></div>
+    <div><span>Ricarico</span><b>${fc ? '×' + nf1.format(1 / fc) : '—'}</b><em>${fc ? `+${nf0.format((1 / fc - 1) * 100)}% sul costo` : 'serve il prezzo'}</em></div>
+    <div><span>Margine per porzione</span><b>${pr ? e2(net - c.sc) : '—'}</b><em>dopo gli ingredienti</em></div></div>
     ${c.nd.length ? `<p class="hint" style="color:var(--rdl)">Senza prezzo: ${c.nd.map(esc).join(', ')}.</p>` : ''}`;
+  $('#cTgtV').textContent = Math.round(tgt * 100) + '%'; if (document.activeElement !== $('#cTgt')) $('#cTgt').value = Math.round(tgt * 100);
+  $('#cSimOut').innerHTML = c.sc ? `<b>${e2(sug)}</b><span>IVA inclusa, arrotondato ai 50 centesimi${pr ? ` · oggi ${e2(pr)}, differenza ${e2(sug - pr)}` : ''}</span>` : '<span>aggiungi gli ingredienti per vedere il prezzo</span>';
 }
 function cIngOut() {
   const nm = $('#iNome').value.trim(), um = $('#iUm').value, co = +$('#iCosto').value, ex = RI[nm];
@@ -3030,31 +3112,37 @@ function cIngOut() {
     h += u === 'pz' ? `${e2(co)} al pezzo.` : `${e2(co)} al ${um} = <b>${e2(co / k * 100)}</b> ogni 100 ${u}.`;
     if (ex && ex.pS) { if (ex.um !== um) h += ' <span class="muted">(unità diversa dalla scheda)</span>';
       else { const d = co / ex.pS - 1; h += ` <span style="color:${d > 0 ? 'var(--rdl)' : 'var(--grl)'}">${d > 0 ? '+' : ''}${nf0.format(d * 100)}% sulla scheda</span>`; } } }
+  if (nm && !ex) { const sim = dFind(nm, [...RIC.ingr.map(x => x.nm), ...Object.keys(CNEWING)]), d2 = sim.filter(x => x[1] === 2), d1 = sim.filter(x => x[1] === 1).slice(0, 6);
+    if (d2.length) h = `<div class="dupw"><b>Attenzione, possibile doppione.</b> C'è già ${d2.map(x => `<button class="lnk" data-usa="${esc(x[0])}">${esc(x[0])}</button>`).join(', ')}: se è la stessa cosa usa quello (clicca il nome), non crearne un altro.</div>` + h;
+    else if (d1.length) h = `<div class="dupw soft">Nomi simili già in elenco: ${d1.map(x => `<button class="lnk" data-usa="${esc(x[0])}">${esc(x[0])}</button>`).join(', ')}. Controlla che non sia uno di questi.</div>` + h; }
+  $('#iSend').textContent = ex ? 'Invia il nuovo prezzo per approvazione' : 'Aggiungi l\'ingrediente';
   $('#iOut').innerHTML = h || '<span class="muted">Scrivi nome, unità e costo: qui vedi quanto costa a grammo.</span>';
 }
-const CSTL = { bozza: ['DA DECIDERE', 'p-est'], approvata: ['APPROVATA', 'p-ok'], applicata: ['NEL FOOD COST', 'p-ap'], rifiutata: ['RIFIUTATA', 'p-ko'], ritirata: ['RITIRATA', 'p-wt'], 'in coda': ['IN CODA', 'p-wt'] };
+const CSTL = { eliminata: ['PIATTO ELIMINATO', 'p-ko'], aggiunto: ['AGGIUNTO', 'p-ok'], bozza: ['DA DECIDERE', 'p-est'], approvata: ['APPROVATA', 'p-ok'], applicata: ['NEL FOOD COST', 'p-ap'], rifiutata: ['RIFIUTATA', 'p-ko'], ritirata: ['RITIRATA', 'p-wt'], 'in coda': ['IN CODA', 'p-wt'] };
 const cWhen = s => { const m = String(s || '').match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d:\d\d)/); return m ? `${m[3]}/${m[2]} ${m[4]}` : String(s || ''); };
 function crList() {
   const all = [...CQ.map(q => ({ ...q, id: null, stato: 'in coda', creata_il: q._ts || '' })), ...CPROP.slice().reverse()];
-  const L = st.cfil === 'todo' ? all.filter(o => /^(bozza|in coda)$/.test(o.stato)) : all;
+  const L = st.cfil === 'todo' ? all.filter(cTodo) : all;
   $('#crList').innerHTML = `<thead><tr><th class="la">Quando</th><th class="la">Proposta</th><th class="la">Dettaglio</th><th>Food cost</th><th class="la">Stato</th><th></th></tr></thead><tbody>${
-    L.map(o => { const p = o.payload || {}, s = CSTL[o.stato] || [o.stato, 'p-wt'];
+    L.map(o => { const p = o.payload || {}, del = o.azione === 'elimina', ing0 = cIngNuovo(o) && /^(bozza|approvata|applicata)$/.test(o.stato);
+      const s = del && /^(approvata|applicata)$/.test(o.stato) ? CSTL.eliminata : ing0 && o.stato !== 'applicata' ? CSTL.aggiunto : CSTL[o.stato] || [o.stato, 'p-wt'];
       let fc = '', extra = '';
-      if (o.tipo === 'ricetta') { const c = cCost(p.comp || []); fc = p.prezzo ? meter(c.sc / (p.prezzo / RIVA)) : '<span class="muted">—</span>';
+      if (o.tipo === 'ricetta' && !del) { const c = cCost(p.comp || []); fc = p.prezzo ? meterP(c.sc / (p.prezzo / RIVA)) : '<span class="muted">—</span>';
         const nuovi = (p.comp || []).filter(x => !RI[x.ing]).map(x => x.ing);
-        if (nuovi.length && o.stato !== 'applicata') extra = `<small style="display:block;font-size:10.5px;color:#8a5a00">usa ingredienti nuovi: ${nuovi.map(esc).join(', ')} — approva anche quelli</small>`; }
-      const det = o.tipo === 'ricetta' ? `${(p.comp || []).length} ingredienti${p.prezzo ? ' · ' + e2(+p.prezzo) : ''}${p.cat ? ' · ' + (DCL[p.cat] || p.cat) : ''}`
+        if (nuovi.length && o.stato !== 'applicata') extra = `<small style="display:block;font-size:10.5px;color:#8a5a00">usa ingredienti nuovi: ${nuovi.map(esc).join(', ')}</small>`; }
+      const det = del ? 'tolto dal ricettario' : o.tipo === 'ricetta' ? `${(p.comp || []).length} ingredienti${p.prezzo ? ' · ' + e2(+p.prezzo) : ''}${p.cat ? ' · ' + (DCL[p.cat] || p.cat) : ''}`
         : `${e2(+p.costo)}/${esc(p.um || '')}${p.forn ? ' · ' + esc(p.forn) : ''}`;
-      const act = o.id && o.stato === 'bozza'
+      const act = del ? '' : o.id && ing0 ? (o.stato === 'applicata' ? '' : `<button class="ko" data-ko="${o.id}" title="Toglie l'ingrediente dall'elenco: chiede il PIN di Barbara">Togli</button>`)
+        : o.id && o.stato === 'bozza'
         ? `${o.tipo === 'ricetta' ? `<button data-open="${o.id}">Apri</button>` : ''}<button class="ok" data-ok="${o.id}">Approva</button><button class="ko" data-ko="${o.id}">Rifiuta</button><button data-wd="${o.id}" title="Ritira la proposta">Ritira</button>`
         : o.id && o.tipo === 'ricetta' ? `<button data-open="${o.id}">Apri</button>` : '';
       return `<tr><td class="la sm">${esc(cWhen(o.creata_il))}</td>
-        <td class="la">${o.tipo === 'ricetta' ? 'Ricetta' : 'Ingrediente'}<span class="pill ${o.azione === 'modifica' ? 'p-est' : 'p-nw'}">${o.azione === 'modifica' ? 'MODIFICA' : 'NUOVA'}</span><b style="display:block">${esc(o.nome)}</b><small class="muted">${esc(o.autore || 'senza nome')}${o.nota ? ' · ' + esc(o.nota) : ''}</small>${extra}</td>
+        <td class="la">${o.tipo === 'ricetta' ? 'Ricetta' : 'Ingrediente'}<span class="pill ${del ? 'p-ko' : o.azione === 'modifica' ? 'p-est' : 'p-nw'}">${del ? 'ELIMINA' : o.azione === 'modifica' ? (o.tipo === 'ricetta' ? 'MODIFICA' : 'NUOVO PREZZO') : (o.tipo === 'ricetta' ? 'NUOVA' : 'NUOVO')}</span><b style="display:block">${esc(o.nome)}</b><small class="muted">${esc(o.autore || 'senza nome')}${o.nota ? ' · ' + esc(o.nota) : ''}</small>${extra}</td>
         <td class="la sm">${det}${o.motivo ? `<small style="display:block" class="muted">motivo: ${esc(o.motivo)}</small>` : ''}</td>
         <td>${fc}</td>
         <td class="la"><span class="pill ${s[1]}" style="margin-left:0">${s[0]}</span>${o.decisa_il ? `<small class="muted" style="display:block;font-size:10.5px">${esc(cWhen(o.decisa_il))}</small>` : ''}</td>
         <td class="cact">${act}</td></tr>`; }).join('') || `<tr><td colspan="6" class="empty">${st.cfil === 'todo' ? 'Nessuna proposta da decidere.' : 'Ancora nessuna proposta.'}</td></tr>`}</tbody>`;
-  $('#crListHint').innerHTML = `Approvare o rifiutare chiede il PIN di Barbara. Una proposta approvata vale da subito in tutte le liste di questa pagina; il 1° e il 15 del mese entra anche nel file <b>food_cost_pulito_8_evo</b> e a quel punto risulta <b>nel food cost</b>.${SYNC.sheet ? ` <a href="${SYNC.sheet}" target="_blank" rel="noopener">Apri il foglio delle proposte</a>` : ''}`;
+  $('#crListHint').innerHTML = `Le <b>ricette</b> e i <b>nuovi prezzi</b> aspettano Barbara, che riceve una mail a ogni proposta e approva o rifiuta con il suo PIN. Gli <b>ingredienti nuovi</b> valgono subito, senza approvazione. Una proposta approvata vale da subito in tutte le liste; il 1° e il 15 del mese entra anche nel file <b>food_cost_pulito_8_evo</b> e a quel punto risulta <b>nel food cost</b>.${SYNC.sheet ? ` <a href="${SYNC.sheet}" target="_blank" rel="noopener">Apri il foglio delle proposte</a>` : ''}`;
 }
 
 // ---------- azioni
@@ -3066,7 +3154,7 @@ async function cSend(item, msgEl) {
   try { await cApi({ a: 'propose', item }); sent = true; } catch (e) { sent = false; }
   if (sent) {   // inviata: se poi il ricaricamento dell'elenco non riesce, non è un errore di invio
     try { await cLoad(); } catch (e) {}
-    msgEl.textContent = 'inviata: la trovi tra le proposte da decidere'; return true;
+    msgEl.textContent = cIngNuovo(item) ? 'aggiunto: lo trovi subito nell\'elenco degli ingredienti' : 'inviata: Barbara riceve una mail e la trova tra le proposte da decidere'; return true;
   }
   { CQ.push({ ...item, _ts: new Date().toISOString().slice(0, 16) }); CS_('cru3s_coda', CQ); cRebuildNew(); renderCrea();
     msgEl.textContent = SYNC.url ? 'il foglio non risponde: la proposta è in coda e parte al prossimo collegamento' : 'messa in coda su questo computer: partirà quando il foglio sarà collegato';
@@ -3082,6 +3170,21 @@ async function cDecide(id, esito) {
         const o = CPROP.find(x => x.id === id); if (o) { o.stato = esito; o.decisa_il = new Date().toISOString().slice(0, 16); }
         cRebuildNew(); renderCrea(); cLoad().catch(() => {}); }
   catch (e) { if (e.code === 'pin') { try { sessionStorage.removeItem('cru3s_pin'); } catch (x) {} alert('PIN errato.'); }
+              else if (e.code === 'stato') alert('Questa voce non si può più cambiare da qui (se è un ingrediente già aggiunto, va prima aggiornato lo script del foglio con la versione nuova di proposte.gs).');
+              else alert('Non riesco a raggiungere il foglio delle proposte. Riprova tra poco.'); }
+}
+// cancella un piatto dal ricettario: solo Barbara, con il PIN
+async function cDelete(nm) {
+  if (!SYNC.url) { alert('Il foglio delle proposte non è collegato: da qui non si può eliminare.'); return; }
+  if (!confirm(`Elimino "${nm}" dal ricettario?\nSparisce per tutti; le vendite già fatte restano nelle statistiche.`)) return;
+  let pin = null; try { pin = sessionStorage.getItem('cru3s_pin'); } catch (e) {}
+  if (!pin) { pin = prompt('PIN di approvazione (lo conosce solo Barbara)'); if (!pin) return; }
+  try { await cApi({ a: 'delete', nome: nm, pin, chi: 'Barbara' });
+        try { sessionStorage.setItem('cru3s_pin', pin); } catch (e) {}
+        delete ROVR[nm]; if (st.rsel === nm) st.rsel = null;
+        await cLoad(); render(); }
+  catch (e) { if (e.code === 'pin') { try { sessionStorage.removeItem('cru3s_pin'); } catch (x) {} alert('PIN errato.'); }
+              else if (e.code === 'azione') alert('Lo script del foglio delle proposte è ancora quello vecchio: va incollata la versione nuova di proposte.gs (vedi istruzioni).');
               else alert('Non riesco a raggiungere il foglio delle proposte. Riprova tra poco.'); }
 }
 const cFrom = (p, nota) => ({ base: allRecipes().some(r => r.nm === p.nm) ? p.nm : '', nome: p.nm || '', cat: p.cat || 'SFIZI',
@@ -3097,6 +3200,9 @@ $('#cBase').addEventListener('change', e => { const p = allRecipes().find(r => r
 $('#cNome').addEventListener('input', e => { CR.nome = e.target.value; cSaveDraft(); cSub(); });
 $('#cCat').addEventListener('change', e => { CR.cat = e.target.value; cSaveDraft(); });
 $('#cPrz').addEventListener('input', e => { CR.prezzo = e.target.value === '' ? null : +e.target.value; cSaveDraft(); cTot(); });
+$('#cTgt').addEventListener('input', e => { st.rtgt = +e.target.value; cTot(); });
+$('#cTgt').addEventListener('change', () => save());
+$('#iOut').addEventListener('click', e => { const b = e.target.closest('[data-usa]'); if (!b) return; $('#iNome').value = b.dataset.usa; $('#iNome').dispatchEvent(new Event('change')); });
 $('#cNota').addEventListener('input', e => { CR.nota = e.target.value; cSaveDraft(); });
 $('#cComp').addEventListener('change', e => { const t = e.target; if (t.dataset.ci == null) return;
   const i = +t.dataset.ci, v = t.value.trim(), x = cIng(v); CR.comp[i].ing = v;
@@ -3121,9 +3227,11 @@ $('#cSend').addEventListener('click', async () => {
   if (zero.length) { m.textContent = `manca la quantità di ${zero.map(c => c.ing).join(', ')}`; return; }
   const ex = allRecipes().find(r => r.nm.toLowerCase() === nome.toLowerCase());
   if (ex && (CR.base || '').toLowerCase() !== nome.toLowerCase() && !confirm(`Esiste già "${ex.nm}". Vuoi proporre di sostituirne la ricetta?`)) return;
-  const nm = ex ? ex.nm : nome;
+  if (!ex) { const sim = dFind(nome, allRecipes().map(r => r.nm)).filter(x => x[1] === 2);
+    if (sim.length && !confirm(`Attenzione, possibile doppione: esiste già "${sim.map(x => x[0]).join('", "')}".\nInvio lo stesso "${nome}" come piatto nuovo?`)) return; }
+  const nm = ex ? ex.nm : nome, cc = cCost(comp), fcv = CR.prezzo ? cc.sc / (CR.prezzo / RIVA) : null;
   const item = { tipo: 'ricetta', azione: ex ? 'modifica' : 'nuova', nome: nm, nota: CR.nota.trim(),
-    payload: { nm, cat: CR.cat, prezzo: CR.prezzo, base: CR.base || null, comp: comp.map(c => ({ ing: c.ing, q: +c.q, um: cIng(c.ing).umU })) } };
+    payload: { nm, cat: CR.cat, prezzo: CR.prezzo, base: CR.base || null, costo: Math.round(cc.sc * 100) / 100, fc: fcv == null ? null : Math.round(fcv * 1000) / 1000, comp: comp.map(c => ({ ing: c.ing, q: +c.q, um: cIng(c.ing).umU })) } };
   if (await cSend(item, m)) { CR = CEMPTY(); cSaveDraft(); renderCrea(); }
 });
 ['#iNome', '#iUm', '#iCosto'].forEach(s => $(s).addEventListener('input', cIngOut));
@@ -3133,18 +3241,115 @@ $('#iSend').addEventListener('click', async () => {
   const m = $('#iMsg'), nm = $('#iNome').value.trim(), um = $('#iUm').value, co = +$('#iCosto').value;
   if (!nm) { m.textContent = 'manca il nome'; return; }
   if (!(co > 0)) { m.textContent = 'manca il costo'; return; }
+  if (!RI[nm]) { const d2 = dFind(nm, [...RIC.ingr.map(x => x.nm), ...Object.keys(CNEWING)]).filter(x => x[1] === 2);
+    if (CNEWING[nm]) { m.textContent = 'questo ingrediente è già stato aggiunto'; return; }
+    if (d2.length && !confirm(`Attenzione, possibile doppione: c'è già "${d2.map(x => x[0]).join('", "')}".\nAggiungo lo stesso "${nm}" come ingrediente nuovo?`)) return; }
   const item = { tipo: 'ingrediente', azione: RI[nm] ? 'modifica' : 'nuova', nome: nm, nota: $('#iNota').value.trim(),
     payload: { nm, um, costo: co, forn: $('#crForn').value.trim(), note: $('#iNota').value.trim() } };
   if (await cSend(item, m)) { ['#iNome', '#iCosto', '#crForn', '#iNota'].forEach(s => $(s).value = ''); cIngOut(); }
 });
 $('#crList').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.ok) cDecide(b.dataset.ok, 'approvata');
-  else if (b.dataset.ko) cDecide(b.dataset.ko, 'rifiutata');
+  else if (b.dataset.ko) { const o = CPROP.find(x => x.id === b.dataset.ko);
+    if (o && cIngNuovo(o) && o.stato === 'bozza') { if (confirm('Tolgo questo ingrediente dall\'elenco?')) cApi({ a: 'withdraw', id: o.id }).then(cLoad).catch(() => alert('Non riesco a raggiungere il foglio delle proposte.')); }
+    else cDecide(b.dataset.ko, 'rifiutata'); }
   else if (b.dataset.wd) { if (confirm('Ritiro la proposta?')) cApi({ a: 'withdraw', id: b.dataset.wd }).then(cLoad).catch(() => alert('Non riesco a raggiungere il foglio delle proposte.')); }
   else if (b.dataset.open) { const o = CPROP.find(x => x.id === b.dataset.open);
     if (o) { CR = cFrom(o.payload || {}, o.nota); cSaveDraft(); renderCrea(); scrollTo({ top: 0, behavior: 'smooth' }); } } });
 if (!SYNC.url) cRebuildNew();
 else { CLOADING = true; cLoad().finally(() => { CLOADING = false; }); }   // le proposte servono anche al Ricettario
+
+
+// =====================================================================
+// INGREDIENTI E PREZZI · SCHEDA E PAGATO (cruscotto dei soci, dal 17/12/2026)
+// pagina Ingredienti: stessa tabella del ricettario (renderRic) + ricerca + possibili doppioni
+st.rin = 5000;                                   // nella pagina ingredienti si vedono tutti
+function renderIngrP() {
+  renderRic();
+  const nuovi = Object.keys(typeof CNEWING !== 'undefined' ? CNEWING : {}).length;
+  $('#riPs').textContent = `${RIC.ingr.length + nuovi} ingredienti${nuovi ? ` · ${nuovi} aggiunti dalla gastronomia` : ''} · prezzi pagati dalle fatture fino al ${DATA.cut}/2026`;
+  // doppioni: coppie di nomi quasi uguali
+  const N = [...RIC.ingr.map(x => x.nm), ...Object.keys(typeof CNEWING !== 'undefined' ? CNEWING : {})], pairs = [];
+  for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (dSim(N[i], N[j]) === 2) pairs.push([N[i], N[j]]);
+  $('#riDupCard').hidden = !pairs.length;
+  $('#riDupSub').textContent = pairs.length === 1 ? '1 coppia da controllare' : `${pairs.length} coppie da controllare`;
+  $('#riDup').innerHTML = `<div class="dupl">${pairs.map(p => `<span><b>${esc(p[0])}</b> ↔ <b>${esc(p[1])}</b></span>`).join('')}</div>`;
+}
+{ let t; $('#riSearch').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { st.rsearch = e.target.value; const r = $('#rSearch'); if (r) r.value = e.target.value; renderIngrP(); }, 150); }); }
+
+// ===== scheda contro prezzo pagato in fattura
+Object.assign(st, { rdfil: 'all', rdsort: 'pct' });
+function renderDiffP() {
+  seg($('#rdFil'), [['all', 'Tutte'], ['su', 'Paghiamo di più'], ['giu', 'Paghiamo di meno']], 'rdfil');
+  const L = allRecipes(), uso = {}, dove = {};
+  L.forEach(p => p.comp.forEach(c => { uso[c.ing] = (uso[c.ing] || 0) + c.q * (p.q26 || 0); (dove[c.ing] = dove[c.ing] || []).push(p.nm); }));
+  const SOGLIA = .03;
+  const all = RIC.ingr.filter(x => x.pF != null && x.pS).map(x => {
+    const d = x.pF / x.pS - 1, eff = (x.cF - x.cS) * (uso[x.nm] || 0) * RSCARTO;
+    return { x, d, eff, n: (dove[x.nm] || []).length }; });
+  const dif = all.filter(o => Math.abs(o.d) >= SOGLIA);
+  let V = dif.filter(o => st.rdfil === 'all' || (st.rdfil === 'su' ? o.d > 0 : o.d < 0));
+  V.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));   // ordine di partenza: differenza più grande; poi si ordina cliccando le intestazioni
+  const su = dif.filter(o => o.d > 0), giu = dif.filter(o => o.d < 0), net = all.reduce((t, o) => t + o.eff, 0);
+  $('#rdPs').textContent = `${all.length} ingredienti con un prezzo in fattura su ${RIC.ingr.length} · fatture fino al ${DATA.cut}/2026`;
+  $('#rdK').innerHTML = [
+    ['Paghiamo di più', su.length, su.length ? `fino a ${pctS(Math.max(...su.map(o => o.d)))} sulla scheda` : 'nessuno', 'var(--rd)'],
+    ['Paghiamo di meno', giu.length, giu.length ? `fino a ${pctS(Math.min(...giu.map(o => o.d)))} sulla scheda` : 'nessuno', 'var(--gr)'],
+    ['In linea con la scheda', all.length - dif.length, `differenza sotto il ${Math.round(SOGLIA * 100)}%`, 'var(--mu)'],
+    ['Effetto sui volumi 2026', (net >= 0 ? '+' : '−') + eurS(Math.abs(net)).replace('−', ''), net >= 0 ? 'le ricette costano più di quanto dice la scheda' : 'le ricette costano meno di quanto dice la scheda', net >= 0 ? 'var(--rd)' : 'var(--gr)'],
+  ].map(k => `<div class="kpi" style="--kc:${k[3]}"><div class="kl">${k[0]}</div><div class="kv">${k[1]}</div><div class="kb">${k[2]}</div></div>`).join('');
+  $('#rdSub').textContent = `${V.length} ingredienti · clicca un'intestazione per ordinare`;
+  const mx = Math.max(.01, ...V.map(o => Math.abs(o.d)));
+  const bar = d => { const w = Math.min(50, Math.abs(d) / mx * 50), c = d > 0 ? 'var(--rd)' : 'var(--gr)';
+    return `<span style="display:inline-block;position:relative;width:110px;height:10px;background:var(--bg2);border-radius:5px;vertical-align:middle"><i style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--bd2)"></i><i style="position:absolute;top:1px;bottom:1px;${d > 0 ? 'left:50%' : `right:50%`};width:${w}%;background:${c};border-radius:4px"></i></span>`; };
+  $('#rdTbl').innerHTML = `<thead><tr><th class="la">Ingrediente</th><th>Scheda</th><th>Pagato</th><th>Differenza</th><th title="Clicca per ordinare per ampiezza della differenza">Ampiezza</th><th>Effetto 2026</th><th class="la">Dove si usa</th><th class="la">In fattura</th><th></th></tr></thead><tbody>${
+    V.map(o => { const x = o.x, pi = dove[x.nm] || [];
+      return `<tr><td class="la">${esc(x.nm)}${typeof modPill === 'function' ? modPill(x) : ''}<small class="muted" style="display:block;font-size:11px">${esc(x.forn || 'fornitore non indicato')}</small></td>
+        <td data-s="${x.pS}">${e2(x.pS)}<small class="muted" style="display:block;font-size:10px">/${x.um}</small></td>
+        <td data-s="${x.pF}"><b>${e2(x.pF)}</b><small style="display:block;font-size:10px;color:${x.ficYear === 2025 ? 'var(--warn)' : 'var(--mu)'}">/${x.um} · ${x.ficYear === 2025 ? 'solo fatture 2025' : 'fatture 2026'}${x.ficSconto > .0005 ? ` · sconto ${nf1.format(x.ficSconto * 100)}% tolto` : ''}</small></td>
+        <td data-s="${o.d}">${dPill(o.d)}<small class="muted" style="display:block;font-size:10.5px">${(x.pF - x.pS >= 0 ? '+' : '−') + e2(Math.abs(x.pF - x.pS)).replace('−', '')}/${x.um}</small></td>
+        <td data-s="${Math.abs(o.d)}">${bar(o.d)}</td>
+        <td data-s="${uso[x.nm] ? o.eff : ''}">${uso[x.nm] ? `<span style="color:${o.eff > 0 ? 'var(--rdl)' : 'var(--grl)'};font-weight:600">${(o.eff >= 0 ? '+' : '−') + eur(Math.abs(o.eff)).replace('−', '')}</span>` : '<span class="muted">—</span>'}</td>
+        <td class="la sm">${pi.length ? esc(pi.slice(0, 2).join(', ')) + (pi.length > 2 ? ` e altri ${pi.length - 2}` : '') : '<span class="muted">in nessuna ricetta</span>'}</td>
+        <td class="la sm">${esc((x.ficProd || '').slice(0, 38))}<small class="muted" style="display:block;font-size:10.5px">${esc((x.ficSup || '').split(',')[0].toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).slice(0, 34))}</small></td>
+        <td class="cact"><button data-agg="${esc(x.nm)}" title="Prepara la proposta di scrivere nella scheda il prezzo pagato: la approva Barbara">Aggiorna la scheda</button></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Nessuna differenza sopra il 3%.</td></tr>'}</tbody>`;
+  $('#rdHint').innerHTML = `<b>Effetto 2026</b> è quanto cambia il costo degli ingredienti sulle porzioni vendute da gennaio (grammatura della ricetta × porzioni, scarto del ${nf0.format(RIC.scarto * 100)}% compreso): dice quali differenze pesano davvero. Restano fuori gli ingredienti senza righe in fattura (ortofrutta di Sandro, Proposte d'Autore): per quelli il confronto è con il listino, nella pagina Ingredienti e prezzi. Dove è scritto «solo fatture 2025» quest'anno l'articolo non è stato comprato con quel nome: il prezzo può essere vecchio.`;
+}
+$('#rdTbl').addEventListener('click', e => { const b = e.target.closest('[data-agg]'); if (!b) return;
+  const x = RI[b.dataset.agg]; if (!x) return;
+  go('crea');
+  $('#iNome').value = x.nm; if (x.um in CK) $('#iUm').value = x.um; $('#iCosto').value = (Math.round(x.pF * 100) / 100).toFixed(2);
+  $('#crForn').value = x.forn || ''; $('#iNota').value = `prezzo pagato in fattura (${x.ficYear || ''})`;
+  cIngOut(); $('#iNome').scrollIntoView({ block: 'center' }); $('#iMsg').textContent = 'controlla e premi «Invia il nuovo prezzo per approvazione»'; });
+
+// ===== tabelle ordinabili cliccando l'intestazione di una colonna (secondo clic: ordine inverso)
+const SORTST = {};
+function sortable(id) {
+  const t = $('#' + id); if (!t) return; let busy = false;
+  const val = (r, c) => { const td = r.cells[c]; if (!td) return null;
+    if (td.dataset.s != null) return td.dataset.s === '' ? null : +td.dataset.s;
+    const x = td.textContent.trim(); if (!x || /^[—–-]$/.test(x)) return null;
+    const n = parseFloat(x.replace(/[€×+%\s]/g, '').replace(/\./g, '').replace(',', '.').replace('−', '-'));
+    return isNaN(n) ? x.toLowerCase() : n; };
+  const apply = () => { const s = SORTST[id];
+    t.querySelectorAll('thead th').forEach((th, i) => { th.style.cursor = 'pointer'; if (!th.title) th.title = 'Clicca per ordinare';
+      const o = th.querySelector('.srt'); if (o) o.remove();
+      if (s && s.c === i) { const m = document.createElement('span'); m.className = 'srt'; m.textContent = s.d > 0 ? ' ▲' : ' ▼'; th.appendChild(m); } });
+    const tb = t.tBodies[0]; if (!s || !tb) return;
+    const fissi = [...tb.rows].filter(r => r.classList.contains('radd') || r.cells.length <= s.c);
+    const rows = [...tb.rows].filter(r => !fissi.includes(r)), vs = new Map(rows.map(r => [r, val(r, s.c)]));
+    rows.sort((a, b) => { const x = vs.get(a), y = vs.get(b);
+      if (x == null || y == null) return (x == null) - (y == null);          // i vuoti sempre in fondo
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'it')) * s.d; });
+    rows.concat(fissi).forEach(r => tb.appendChild(r)); };
+  const run = () => { if (busy) return; busy = true; try { apply(); } finally { setTimeout(() => { busy = false; }, 0); } };
+  new MutationObserver(run).observe(t, { childList: true });   // la tabella viene ridisegnata: rimetto l'ordine scelto
+  t.addEventListener('click', e => { const th = e.target.closest('thead th'); if (!th) return;
+    const i = [...th.parentNode.children].indexOf(th), s = SORTST[id];
+    SORTST[id] = s && s.c === i ? { c: i, d: -s.d } : { c: i, d: th.classList.contains('la') ? 1 : -1 }; run(); });
+  run();
+}
+['rcTbl', 'rITbl', 'rdTbl'].forEach(sortable);
 
 document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if(a){ e.preventDefault(); go(a.dataset.go); } });
 let vst; $('#vSearch').addEventListener('input', e=>{ clearTimeout(vst); vst = setTimeout(()=>{ st.vsr = e.target.value; st.vn = 25; renderVend(); },150); });
@@ -3153,7 +3358,7 @@ let pst2; $('#pSearch').addEventListener('input', e=>{ clearTimeout(pst2); pst2 
 // ---------- render
 function render(){
   hideTT(); renderControls(); renderSide();
-  const R = {home:renderBrief, guida:()=>{}, vend:renderVend, piatti:renderPiatti, fc:renderFC, prezzi:renderPrezzi, mix:renderMix, pl:renderPL, ric:renderRic, crea:renderCrea, sim:renderSim, acq:renderAcq, cc:renderCC, sup:renderSup, prod:renderProd, ingr:renderIngr, inc:renderInc, rev:renderRev, note:renderNote};
+  const R = {home:renderBrief, guida:()=>{}, vend:renderVend, piatti:renderPiatti, fc:renderFC, prezzi:renderPrezzi, mix:renderMix, pl:renderPL, ric:renderRic, ringr:renderIngrP, rdiff:renderDiffP, crea:renderCrea, sim:renderSim, acq:renderAcq, cc:renderCC, sup:renderSup, prod:renderProd, ingr:renderIngr, inc:renderInc, rev:renderRev, note:renderNote};
   if(!R[st.page]) st.page = 'home';
   R[st.page]();
 }
